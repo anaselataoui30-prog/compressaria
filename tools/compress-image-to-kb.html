@@ -1,26 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8373189498356027"
-     crossorigin="anonymous"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Compress Image to 20KB, 50KB or 100KB Online Free — Exact KB Photo Reducer</title>
+  <title>Compress Image to 20KB, 50KB or 100KB Online Free | Compressaria</title>
   <meta name="description" content="Automatically compress JPG or PNG photos to an exact file size in KB (20KB, 50KB, 100KB, 200KB) for forms, passports, CVs, and portals." />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://YOUR-DOMAIN.pages.dev/tools/compress-image-to-kb.html" />
+  <link rel="canonical" href="https://compressaria.pages.dev/tools/compress-image-to-kb.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8373189498356027"
+     crossorigin="anonymous"></script>
   <link rel="stylesheet" href="../assets/style.css" />
+  
 </head>
 <body>
   <header>
     <div class="container nav-wrap">
       <a href="../index.html" class="brand">
         <span class="brand-logo">⚡</span>
-        <span>LitePress Tools</span>
+        <span>Compressaria</span>
       </a>
       <nav class="nav-links">
-        <a href="../index.html">All Tools</a>
-        <a href="image-compressor.html">Batch Image Compressor</a>
+        <a href="image-compressor.html" style="">Images</a>
+        <a href="compress-image-to-kb.html" style="color:var(--text);font-weight:700;">Exact KB</a>
+        <a href="pdf-compressor.html" style="">PDF</a>
+        <a href="video-compressor.html" style="">Video</a>
+        <a href="audio-compressor.html" style="">Audio</a>
+        <a href="text-code-minifier.html" style="">Text/Code</a>
       </nav>
       <div class="visitor-pill">
         <span class="dot-live"></span>
@@ -83,16 +88,6 @@
     </section>
   </main>
 
-  <footer>
-    <div class="container footer-wrap">
-      <div>© 2026 LitePress Tools</div>
-      <div class="footer-links">
-        <a href="../index.html">All Tools</a>
-        <a href="../privacy.html">Privacy Policy</a>
-      </div>
-    </div>
-  </footer>
-
   <script src="../assets/tools-registry.js"></script>
   <script src="../assets/app.js"></script>
   <script>
@@ -112,13 +107,8 @@
       });
     });
 
-    targetKbInput.addEventListener("change", () => {
-      if (currentFile) compressToTarget(currentFile);
-    });
-    kbFormat.addEventListener("change", () => {
-      if (currentFile) compressToTarget(currentFile);
-    });
-
+    targetKbInput.addEventListener("change", () => { if (currentFile) compressToTarget(currentFile); });
+    kbFormat.addEventListener("change", () => { if (currentFile) compressToTarget(currentFile); });
     dropzone.addEventListener("click", () => fileInput.click());
     dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
     dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
@@ -175,9 +165,7 @@
         scale *= 0.72;
       }
 
-      if (!bestBlob) {
-        bestBlob = await renderBlob(bitmap, 0.25, mime, 0.1);
-      }
+      if (!bestBlob) bestBlob = await renderBlob(bitmap, 0.25, mime, 0.1);
 
       const ext = mime === "image/webp" ? "webp" : "jpg";
       const outName = `${file.name.replace(/\.[^.]+$/, "")}-${targetKbInput.value}kb.${ext}`;
@@ -201,5 +189,16 @@
       `;
     }
   </script>
+
+  <footer>
+    <div class="container footer-wrap">
+      <div>© 2026 Compressaria</div>
+      <div class="footer-links">
+        <a href="../index.html">All Tools</a>
+        <a href="../privacy.html">Privacy Policy</a>
+        <a href="../sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>

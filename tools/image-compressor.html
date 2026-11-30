@@ -1,40 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8373189498356027"
-     crossorigin="anonymous"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free Image Compressor Online — Shrink JPG, PNG & WebP Without Losing Quality</title>
-  <meta name="description" content="Compress JPG, PNG, and WebP images online for free. Batch reduce photo size by up to 85% directly in your browser with instant download." />
+  <title>Free Image Compressor Online — Shrink JPG, PNG & WebP | Compressaria</title>
+  <meta name="description" content="Compress JPG, PNG, and WebP images online for free. Batch reduce photo size by up to 85% directly in your browser with instant ZIP download." />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://YOUR-DOMAIN.pages.dev/tools/image-compressor.html" />
+  <link rel="canonical" href="https://compressaria.pages.dev/tools/image-compressor.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8373189498356027"
+     crossorigin="anonymous"></script>
   <link rel="stylesheet" href="../assets/style.css" />
-
-  <!-- Lightweight JSZip CDN for downloading all compressed images in one ZIP -->
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Free Online Image Compressor",
-    "applicationCategory": "MultimediaApplication",
-    "operatingSystem": "Any (Web Browser)",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-  }
-  </script>
 </head>
 <body>
   <header>
     <div class="container nav-wrap">
       <a href="../index.html" class="brand">
         <span class="brand-logo">⚡</span>
-        <span>LitePress Tools</span>
+        <span>Compressaria</span>
       </a>
       <nav class="nav-links">
-        <a href="../index.html">All Tools</a>
-        <a href="compress-image-to-kb.html">Compress to Exact KB</a>
+        <a href="image-compressor.html" style="color:var(--text);font-weight:700;">Images</a>
+        <a href="compress-image-to-kb.html" style="">Exact KB</a>
+        <a href="pdf-compressor.html" style="">PDF</a>
+        <a href="video-compressor.html" style="">Video</a>
+        <a href="audio-compressor.html" style="">Audio</a>
+        <a href="text-code-minifier.html" style="">Text/Code</a>
       </nav>
       <div class="visitor-pill">
         <span class="dot-live"></span>
@@ -82,7 +73,7 @@
 
         <div class="control-group">
           <label for="max-width">Max Width (px, optional)</label>
-          <input type="number" id="max-width" placeholder="e.g. 1920 (leave empty = original)" min="100" max="8000" />
+          <input type="number" id="max-width" placeholder="e.g. 1920 (empty = original)" min="100" max="8000" />
         </div>
       </div>
 
@@ -99,26 +90,14 @@
     <section class="seo-content">
       <h2>How to Compress Images Online Without Losing Quality</h2>
       <p>
-        Our free image compressor shrinks heavy camera photos and website graphics by removing unnecessary metadata and optimizing color encoding directly inside your browser.
+        Compressaria shrinks heavy camera photos and website graphics by removing unnecessary metadata and optimizing encoding directly inside your browser.
       </p>
-      <h3>Best Settings for Different Uses</h3>
       <ul>
-        <li><strong>Websites & Blogs:</strong> Choose <strong>WebP</strong> format at <strong>75%–80%</strong> quality for up to 70% smaller files.</li>
-        <li><strong>Email & WhatsApp:</strong> Choose <strong>JPEG</strong> at <strong>70%</strong> quality and set Max Width to <strong>1600px</strong>.</li>
-        <li><strong>Government & University Portals:</strong> Need an exact file size like 50KB or 20KB? Use our <a href="compress-image-to-kb.html" style="color:#93c5fd;text-decoration:underline;">Compress Image to Exact KB Tool</a>.</li>
+        <li><strong>Websites & Blogs:</strong> Choose <strong>WebP</strong> at <strong>75%–80%</strong> quality for up to 70% smaller files.</li>
+        <li><strong>Need an exact KB target?</strong> Try our <a href="compress-image-to-kb.html" style="color:#93c5fd;text-decoration:underline;">Compress Image to Exact KB Tool</a>.</li>
       </ul>
     </section>
   </main>
-
-  <footer>
-    <div class="container footer-wrap">
-      <div>© 2026 LitePress Tools</div>
-      <div class="footer-links">
-        <a href="../index.html">All Tools</a>
-        <a href="../privacy.html">Privacy Policy</a>
-      </div>
-    </div>
-  </footer>
 
   <script src="../assets/tools-registry.js"></script>
   <script src="../assets/app.js"></script>
@@ -136,22 +115,16 @@
     let uploadedFiles = [];
     let compressedItems = [];
 
-    qualityRange.addEventListener("input", () => {
-      qualityVal.textContent = qualityRange.value + "%";
-    });
-
+    qualityRange.addEventListener("input", () => qualityVal.textContent = qualityRange.value + "%");
     dropzone.addEventListener("click", () => fileInput.click());
-    dropzone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      dropzone.classList.add("dragover");
-    });
+    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
     dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
-    dropzone.addEventListener("drop", (e) => {
+    dropzone.addEventListener("drop", e => {
       e.preventDefault();
       dropzone.classList.remove("dragover");
       handleFiles(e.dataTransfer.files);
     });
-    fileInput.addEventListener("change", (e) => handleFiles(e.target.files));
+    fileInput.addEventListener("change", e => handleFiles(e.target.files));
     recompressBtn.addEventListener("click", () => processAll());
 
     function formatBytes(bytes) {
@@ -187,16 +160,13 @@
       const canvas = document.createElement("canvas");
       canvas.width = targetW;
       canvas.height = targetH;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+      canvas.getContext("2d").drawImage(bitmap, 0, 0, targetW, targetH);
 
       const blob = await new Promise(resolve => canvas.toBlob(resolve, selectedFmt, quality));
       const ext = selectedFmt.split("/")[1].replace("jpeg", "jpg");
-      const baseName = file.name.replace(/\.[^.]+$/, "");
-      const outName = `${baseName}-compressed.${ext}`;
+      const outName = `${file.name.replace(/\.[^.]+$/, "")}-compressed.${ext}`;
 
       return {
-        originalName: file.name,
         originalSize: file.size,
         blob,
         outName,
@@ -207,10 +177,8 @@
     async function processAll() {
       resultsList.innerHTML = `<p style="color:var(--muted);">Compressing ${uploadedFiles.length} image(s)...</p>`;
       compressedItems = [];
-
       for (const file of uploadedFiles) {
-        const item = await compressSingle(file);
-        compressedItems.push(item);
+        compressedItems.push(await compressSingle(file));
       }
 
       resultsList.innerHTML = compressedItems.map(item => {
@@ -242,9 +210,20 @@
       const content = await zip.generateAsync({ type: "blob" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(content);
-      a.download = "compressed-images.zip";
+      a.download = "compressaria-images.zip";
       a.click();
     });
   </script>
+
+  <footer>
+    <div class="container footer-wrap">
+      <div>© 2026 Compressaria</div>
+      <div class="footer-links">
+        <a href="../index.html">All Tools</a>
+        <a href="../privacy.html">Privacy Policy</a>
+        <a href="../sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
