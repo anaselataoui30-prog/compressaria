@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Image Compressor Online — Shrink JPG, PNG & WebP Without Losing Quality</title>
+  <meta name="description" content="Compress JPG, PNG, and WebP images online for free. Batch reduce photo size by up to 85% directly in your browser with instant download." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://YOUR-DOMAIN.pages.dev/tools/image-compressor.html" />
+  <link rel="stylesheet" href="../assets/style.css" />
+
+  <!-- Lightweight JSZip CDN for downloading all compressed images in one ZIP -->
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Online Image Compressor",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Any (Web Browser)",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="container nav-wrap">
+      <a href="../index.html" class="brand">
+        <span class="brand-logo">⚡</span>
+        <span>LitePress Tools</span>
+      </a>
+      <nav class="nav-links">
+        <a href="../index.html">All Tools</a>
+        <a href="compress-image-to-kb.html">Compress to Exact KB</a>
+      </nav>
+      <div class="visitor-pill">
+        <span class="dot-live"></span>
+        <span>Tool Uses: <strong id="page-visits">...</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tool-header">
+      <div class="breadcrumb"><a href="../index.html">Home</a> / Images / Image Compressor</div>
+      <h1>Free Online Image Compressor (JPG, PNG, WebP)</h1>
+      <p style="color:var(--muted);margin-top:6px;">
+        Drag and drop one or multiple images below. Adjust quality, resize dimensions, and download instantly.
+      </p>
+    </div>
+
+    <div class="ad-slot" id="ad-tool-top"></div>
+
+    <section class="workspace">
+      <div class="dropzone" id="dropzone">
+        <div style="font-size:2.3rem;margin-bottom:8px;">🖼️</div>
+        <strong>Click to select images</strong> or drag & drop them here
+        <p style="color:var(--muted);font-size:0.88rem;margin-top:6px;">
+          Supports JPG, PNG, WebP • Batch multiple files • 100% private in browser
+        </p>
+        <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" multiple hidden />
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="quality-range">Compression Quality: <span id="quality-val">75%</span></label>
+          <input type="range" id="quality-range" min="10" max="95" value="75" />
+        </div>
+
+        <div class="control-group">
+          <label for="output-format">Output Format</label>
+          <select id="output-format">
+            <option value="auto">Keep Original (Best)</option>
+            <option value="image/webp">WebP (Smallest Size)</option>
+            <option value="image/jpeg">JPEG (Universal)</option>
+            <option value="image/png">PNG</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="max-width">Max Width (px, optional)</label>
+          <input type="number" id="max-width" placeholder="e.g. 1920 (leave empty = original)" min="100" max="8000" />
+        </div>
+      </div>
+
+      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;">
+        <button class="btn btn-primary" id="recompress-btn" style="display:none;">Re-Apply Settings</button>
+        <button class="btn btn-success" id="download-zip-btn" style="display:none;">Download All as ZIP</button>
+      </div>
+
+      <div class="results-list" id="results-list"></div>
+    </section>
+
+    <div class="ad-slot" id="ad-tool-bottom"></div>
+
+    <section class="seo-content">
+      <h2>How to Compress Images Online Without Losing Quality</h2>
+      <p>
+        Our free image compressor shrinks heavy camera photos and website graphics by removing unnecessary metadata and optimizing color encoding directly inside your browser.
+      </p>
+      <h3>Best Settings for Different Uses</h3>
+      <ul>
+        <li><strong>Websites & Blogs:</strong> Choose <strong>WebP</strong> format at <strong>75%–80%</strong> quality for up to 70% smaller files.</li>
+        <li><strong>Email & WhatsApp:</strong> Choose <strong>JPEG</strong> at <strong>70%</strong> quality and set Max Width to <strong>1600px</strong>.</li>
+        <li><strong>Government & University Portals:</strong> Need an exact file size like 50KB or 20KB? Use our <a href="compress-image-to-kb.html" style="color:#93c5fd;text-decoration:underline;">Compress Image to Exact KB Tool</a>.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <div>© 2026 LitePress Tools</div>
+      <div class="footer-links">
+        <a href="../index.html">All Tools</a>
+        <a href="../privacy.html">Privacy Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/tools-registry.js"></script>
+  <script src="../assets/app.js"></script>
+  <script>
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("file-input");
+    const qualityRange = document.getElementById("quality-range");
+    const qualityVal = document.getElementById("quality-val");
+    const outputFormat = document.getElementById("output-format");
+    const maxWidthInput = document.getElementById("max-width");
+    const resultsList = document.getElementById("results-list");
+    const recompressBtn = document.getElementById("recompress-btn");
+    const downloadZipBtn = document.getElementById("download-zip-btn");
+
+    let uploadedFiles = [];
+    let compressedItems = [];
+
+    qualityRange.addEventListener("input", () => {
+      qualityVal.textContent = qualityRange.value + "%";
+    });
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      handleFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener("change", (e) => handleFiles(e.target.files));
+    recompressBtn.addEventListener("click", () => processAll());
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function handleFiles(fileList) {
+      const valid = Array.from(fileList).filter(f => f.type.startsWith("image/"));
+      if (!valid.length) return;
+      uploadedFiles = valid;
+      recompressBtn.style.display = "inline-flex";
+      processAll();
+    }
+
+    async function compressSingle(file) {
+      const quality = Number(qualityRange.value) / 100;
+      const selectedFmt = outputFormat.value === "auto"
+        ? (file.type === "image/png" ? "image/webp" : file.type)
+        : outputFormat.value;
+      const maxWidth = Number(maxWidthInput.value) || 0;
+
+      const bitmap = await createImageBitmap(file);
+      let targetW = bitmap.width;
+      let targetH = bitmap.height;
+
+      if (maxWidth > 0 && targetW > maxWidth) {
+        targetH = Math.round(targetH * (maxWidth / targetW));
+        targetW = maxWidth;
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, selectedFmt, quality));
+      const ext = selectedFmt.split("/")[1].replace("jpeg", "jpg");
+      const baseName = file.name.replace(/\.[^.]+$/, "");
+      const outName = `${baseName}-compressed.${ext}`;
+
+      return {
+        originalName: file.name,
+        originalSize: file.size,
+        blob,
+        outName,
+        url: URL.createObjectURL(blob)
+      };
+    }
+
+    async function processAll() {
+      resultsList.innerHTML = `<p style="color:var(--muted);">Compressing ${uploadedFiles.length} image(s)...</p>`;
+      compressedItems = [];
+
+      for (const file of uploadedFiles) {
+        const item = await compressSingle(file);
+        compressedItems.push(item);
+      }
+
+      resultsList.innerHTML = compressedItems.map(item => {
+        const savedPct = Math.max(0, Math.round((1 - item.blob.size / item.originalSize) * 100));
+        return `
+          <div class="result-item">
+            <div class="result-meta">
+              <img src="${item.url}" alt="${item.outName}" class="thumb" />
+              <div>
+                <div style="font-weight:700;">${item.outName}</div>
+                <div style="font-size:0.86rem;color:var(--muted);">
+                  ${formatBytes(item.originalSize)} → <strong>${formatBytes(item.blob.size)}</strong>
+                  <span class="savings-tag">-${savedPct}%</span>
+                </div>
+              </div>
+            </div>
+            <a href="${item.url}" download="${item.outName}" class="btn btn-primary">Download</a>
+          </div>
+        `;
+      }).join("");
+
+      downloadZipBtn.style.display = compressedItems.length > 1 ? "inline-flex" : "none";
+    }
+
+    downloadZipBtn.addEventListener("click", async () => {
+      if (!compressedItems.length || typeof JSZip === "undefined") return;
+      const zip = new JSZip();
+      compressedItems.forEach(item => zip.file(item.outName, item.blob));
+      const content = await zip.generateAsync({ type: "blob" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(content);
+      a.download = "compressed-images.zip";
+      a.click();
+    });
+  </script>
+</body>
+</html>

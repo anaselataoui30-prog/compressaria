@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compress Image to 20KB, 50KB or 100KB Online Free — Exact KB Photo Reducer</title>
+  <meta name="description" content="Automatically compress JPG or PNG photos to an exact file size in KB (20KB, 50KB, 100KB, 200KB) for forms, passports, CVs, and portals." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://YOUR-DOMAIN.pages.dev/tools/compress-image-to-kb.html" />
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <header>
+    <div class="container nav-wrap">
+      <a href="../index.html" class="brand">
+        <span class="brand-logo">⚡</span>
+        <span>LitePress Tools</span>
+      </a>
+      <nav class="nav-links">
+        <a href="../index.html">All Tools</a>
+        <a href="image-compressor.html">Batch Image Compressor</a>
+      </nav>
+      <div class="visitor-pill">
+        <span class="dot-live"></span>
+        <span>Tool Uses: <strong id="page-visits">...</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tool-header">
+      <div class="breadcrumb"><a href="../index.html">Home</a> / Images / Compress to Exact KB</div>
+      <h1>Compress Image to Exact KB (20KB, 50KB, 100KB)</h1>
+      <p style="color:var(--muted);margin-top:6px;">
+        Pick your target KB size below and upload your photo—our binary-search algorithm hits just under your limit automatically.
+      </p>
+    </div>
+
+    <div class="ad-slot" id="ad-kb-top"></div>
+
+    <section class="workspace">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+        <button class="tab-btn preset-btn" data-kb="20">20 KB</button>
+        <button class="tab-btn preset-btn active" data-kb="50">50 KB</button>
+        <button class="tab-btn preset-btn" data-kb="100">100 KB</button>
+        <button class="tab-btn preset-btn" data-kb="200">200 KB</button>
+        <button class="tab-btn preset-btn" data-kb="500">500 KB</button>
+      </div>
+
+      <div class="controls-grid" style="border-top:none;padding-top:0;margin-top:0;margin-bottom:18px;">
+        <div class="control-group">
+          <label for="target-kb">Target Max File Size (KB)</label>
+          <input type="number" id="target-kb" value="50" min="5" max="5000" />
+        </div>
+        <div class="control-group">
+          <label for="kb-format">Output Format</label>
+          <select id="kb-format">
+            <option value="image/jpeg">JPEG (Best for forms/IDs)</option>
+            <option value="image/webp">WebP (Higher clarity at low KB)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <div style="font-size:2.3rem;margin-bottom:8px;">🎯</div>
+        <strong>Click to upload photo</strong> or drag & drop here
+        <p style="color:var(--muted);font-size:0.88rem;margin-top:6px;">
+          Automatically adjusts quality & resolution to fit under your KB limit
+        </p>
+        <input type="file" id="file-input" accept="image/*" hidden />
+      </div>
+
+      <div class="results-list" id="results-list"></div>
+    </section>
+
+    <section class="seo-content">
+      <h2>How Exact-KB Image Compression Works</h2>
+      <p>
+        Many online application forms reject photos larger than 50KB or 100KB. Instead of guessing quality sliders manually, this tool runs an automated search across compression levels and scales dimensions only if needed to guarantee your file fits under the limit.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <div>© 2026 LitePress Tools</div>
+      <div class="footer-links">
+        <a href="../index.html">All Tools</a>
+        <a href="../privacy.html">Privacy Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/tools-registry.js"></script>
+  <script src="../assets/app.js"></script>
+  <script>
+    const targetKbInput = document.getElementById("target-kb");
+    const kbFormat = document.getElementById("kb-format");
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("file-input");
+    const resultsList = document.getElementById("results-list");
+    let currentFile = null;
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        targetKbInput.value = btn.dataset.kb;
+        if (currentFile) compressToTarget(currentFile);
+      });
+    });
+
+    targetKbInput.addEventListener("change", () => {
+      if (currentFile) compressToTarget(currentFile);
+    });
+    kbFormat.addEventListener("change", () => {
+      if (currentFile) compressToTarget(currentFile);
+    });
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) {
+        currentFile = e.dataTransfer.files[0];
+        compressToTarget(currentFile);
+      }
+    });
+    fileInput.addEventListener("change", e => {
+      if (e.target.files[0]) {
+        currentFile = e.target.files[0];
+        compressToTarget(currentFile);
+      }
+    });
+
+    async function renderBlob(bitmap, scale, mime, quality) {
+      const w = Math.max(32, Math.round(bitmap.width * scale));
+      const h = Math.max(32, Math.round(bitmap.height * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(bitmap, 0, 0, w, h);
+      return await new Promise(res => canvas.toBlob(res, mime, quality));
+    }
+
+    async function compressToTarget(file) {
+      const targetBytes = Math.max(5, Number(targetKbInput.value) || 50) * 1024;
+      const mime = kbFormat.value;
+      resultsList.innerHTML = `<p style="color:var(--muted);">Optimizing to fit under ${targetKbInput.value} KB...</p>`;
+
+      const bitmap = await createImageBitmap(file);
+      let scale = 1.0;
+      let bestBlob = null;
+
+      for (let attempt = 0; attempt < 5; attempt++) {
+        let low = 0.05, high = 0.95;
+        for (let i = 0; i < 7; i++) {
+          const mid = (low + high) / 2;
+          const blob = await renderBlob(bitmap, scale, mime, mid);
+          if (blob.size <= targetBytes) {
+            bestBlob = blob;
+            low = mid;
+          } else {
+            high = mid;
+          }
+        }
+        if (bestBlob && bestBlob.size <= targetBytes) break;
+        scale *= 0.72;
+      }
+
+      if (!bestBlob) {
+        bestBlob = await renderBlob(bitmap, 0.25, mime, 0.1);
+      }
+
+      const ext = mime === "image/webp" ? "webp" : "jpg";
+      const outName = `${file.name.replace(/\.[^.]+$/, "")}-${targetKbInput.value}kb.${ext}`;
+      const url = URL.createObjectURL(bestBlob);
+
+      resultsList.innerHTML = `
+        <div class="result-item">
+          <div class="result-meta">
+            <img src="${url}" alt="${outName}" class="thumb" />
+            <div>
+              <div style="font-weight:700;">${outName}</div>
+              <div style="font-size:0.86rem;color:var(--muted);">
+                Original: ${(file.size / 1024).toFixed(1)} KB →
+                <strong>Final: ${(bestBlob.size / 1024).toFixed(1)} KB</strong>
+                <span class="savings-tag">Target ≤ ${targetKbInput.value} KB</span>
+              </div>
+            </div>
+          </div>
+          <a href="${url}" download="${outName}" class="btn btn-success">Download Photo</a>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
