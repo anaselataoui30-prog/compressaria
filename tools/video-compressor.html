@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Video Compressor Online — Reduce MP4 & Mobile Video Size | Compressaria</title>
+  <meta name="description" content="Compress MP4, WebM, and MOV videos online for free directly in your browser. Lower resolution and bitrate for WhatsApp, email, and web uploads." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://compressaria.pages.dev/tools/video-compressor.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8373189498356027"
+     crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="../assets/style.css" />
+  
+</head>
+<body>
+  <header>
+    <div class="container nav-wrap">
+      <a href="../index.html" class="brand">
+        <span class="brand-logo">⚡</span>
+        <span>Compressaria</span>
+      </a>
+      <nav class="nav-links">
+        <a href="image-compressor.html" style="">Images</a>
+        <a href="compress-image-to-kb.html" style="">Exact KB</a>
+        <a href="pdf-compressor.html" style="">PDF</a>
+        <a href="video-compressor.html" style="color:var(--text);font-weight:700;">Video</a>
+        <a href="audio-compressor.html" style="">Audio</a>
+        <a href="text-code-minifier.html" style="">Text/Code</a>
+      </nav>
+      <div class="visitor-pill">
+        <span class="dot-live"></span>
+        <span>Tool Uses: <strong id="page-visits">...</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tool-header">
+      <div class="breadcrumb"><a href="../index.html">Home</a> / Video / Video Compressor</div>
+      <h1>Free Online Video Compressor</h1>
+      <p style="color:var(--muted);margin-top:6px;">
+        Re-encode heavy phone videos to smaller resolution and bitrate directly inside your browser—zero server uploads.
+      </p>
+    </div>
+
+    <div class="ad-slot" id="ad-video-top"></div>
+
+    <section class="workspace">
+      <div class="dropzone" id="dropzone">
+        <div style="font-size:2.3rem;margin-bottom:8px;">🎬</div>
+        <strong>Click to select a video</strong> or drag & drop MP4 / WebM / MOV here
+        <p style="color:var(--muted);font-size:0.88rem;margin-top:6px;">
+          Best for short clips under 2 minutes • Runs locally in real time
+        </p>
+        <input type="file" id="file-input" accept="video/*" hidden />
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="video-res">Target Resolution</label>
+          <select id="video-res">
+            <option value="720">720p HD (Balanced)</option>
+            <option value="480" selected>480p SD (Best for WhatsApp)</option>
+            <option value="360">360p Compact (Smallest Size)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="video-bitrate">Video Bitrate</label>
+          <select id="video-bitrate">
+            <option value="1500000">1.5 Mbps (Good Quality)</option>
+            <option value="900000" selected>900 kbps (Small File)</option>
+            <option value="500000">500 kbps (Ultra Light)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;display:flex;gap:12px;align-items:center;">
+        <button class="btn btn-primary" id="start-btn" disabled>Compress Video</button>
+        <span id="file-label" style="color:var(--muted);font-size:0.9rem;">No video selected</span>
+      </div>
+
+      <div id="status-area" style="margin-top:14px;color:var(--muted);font-size:0.92rem;"></div>
+      <div class="progress-wrap" id="progress-wrap" style="display:none;">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+
+      <div class="results-list" id="results-list"></div>
+    </section>
+
+    <div class="ad-slot" id="ad-video-bottom"></div>
+
+    <section class="seo-content">
+      <h2>How Browser Video Compression Works</h2>
+      <p>
+        Compressaria scales down oversized 1080p/4K camera clips and encodes them at an efficient web bitrate using your browser's native media engine. Keep this tab visible while compressing so your browser processes frames at full speed.
+      </p>
+    </section>
+  </main>
+
+  <script src="../assets/tools-registry.js"></script>
+  <script src="../assets/app.js"></script>
+  <script>
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("file-input");
+    const videoRes = document.getElementById("video-res");
+    const videoBitrate = document.getElementById("video-bitrate");
+    const startBtn = document.getElementById("start-btn");
+    const fileLabel = document.getElementById("file-label");
+    const statusArea = document.getElementById("status-area");
+    const progressWrap = document.getElementById("progress-wrap");
+    const progressBar = document.getElementById("progress-bar");
+    const resultsList = document.getElementById("results-list");
+    let selectedFile = null;
+
+    function formatBytes(bytes) {
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function selectVideo(file) {
+      if (!file || !file.type.startsWith("video/")) return;
+      selectedFile = file;
+      fileLabel.textContent = `${file.name} (${formatBytes(file.size)})`;
+      startBtn.disabled = false;
+      resultsList.innerHTML = "";
+    }
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      selectVideo(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener("change", e => selectVideo(e.target.files[0]));
+
+    startBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      startBtn.disabled = true;
+      resultsList.innerHTML = "";
+      progressWrap.style.display = "block";
+      progressBar.style.width = "0%";
+      statusArea.textContent = "Loading video metadata...";
+
+      const video = document.createElement("video");
+      video.src = URL.createObjectURL(selectedFile);
+      video.muted = false;
+      video.playsInline = true;
+
+      await new Promise((resolve, reject) => {
+        video.onloadedmetadata = resolve;
+        video.onerror = reject;
+      });
+
+      const maxDim = Number(videoRes.value);
+      let w = video.videoWidth;
+      let h = video.videoHeight;
+      if (Math.max(w, h) > maxDim) {
+        if (w >= h) {
+          h = Math.round(h * (maxDim / w));
+          w = maxDim;
+        } else {
+          w = Math.round(w * (maxDim / h));
+          h = maxDim;
+        }
+      }
+      w = w % 2 === 0 ? w : w - 1;
+      h = h % 2 === 0 ? h : h - 1;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+
+      const canvasStream = canvas.captureStream(24);
+      const audioCtx = new AudioContext();
+      const source = audioCtx.createMediaElementSource(video);
+      const dest = audioCtx.createMediaStreamDestination();
+      source.connect(dest);
+      dest.stream.getAudioTracks().forEach(track => canvasStream.addTrack(track));
+
+      const mimeOptions = [
+        "video/webm;codecs=vp9,opus",
+        "video/webm;codecs=vp8,opus",
+        "video/webm",
+        "video/mp4"
+      ];
+      const chosenMime = mimeOptions.find(m => MediaRecorder.isTypeSupported(m)) || "";
+
+      const recorder = new MediaRecorder(canvasStream, {
+        mimeType: chosenMime || undefined,
+        videoBitsPerSecond: Number(videoBitrate.value)
+      });
+
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+      const donePromise = new Promise(resolve => {
+        recorder.onstop = resolve;
+      });
+
+      recorder.start(250);
+      await video.play();
+
+      function drawFrame() {
+        if (video.paused || video.ended) return;
+        ctx.drawImage(video, 0, 0, w, h);
+        const pct = video.duration ? Math.min(99, Math.round((video.currentTime / video.duration) * 100)) : 50;
+        progressBar.style.width = pct + "%";
+        statusArea.textContent = `Compressing video... ${pct}% (keep this tab active)`;
+        requestAnimationFrame(drawFrame);
+      }
+      drawFrame();
+
+      await new Promise(resolve => { video.onended = resolve; });
+      recorder.stop();
+      await donePromise;
+      await audioCtx.close();
+
+      progressBar.style.width = "100%";
+      statusArea.textContent = "Video compression finished!";
+      startBtn.disabled = false;
+
+      const outType = chosenMime.includes("mp4") ? "video/mp4" : "video/webm";
+      const outExt = outType === "video/mp4" ? "mp4" : "webm";
+      const blob = new Blob(chunks, { type: outType });
+      const url = URL.createObjectURL(blob);
+      const outName = `${selectedFile.name.replace(/\.[^.]+$/, "")}-compressed.${outExt}`;
+      const savedPct = Math.round((1 - blob.size / selectedFile.size) * 100);
+
+      resultsList.innerHTML = `
+        <div class="result-item">
+          <div class="result-meta">
+            <div class="tool-icon">🎬</div>
+            <div>
+              <div style="font-weight:700;">${outName}</div>
+              <div style="font-size:0.86rem;color:var(--muted);">
+                ${formatBytes(selectedFile.size)} → <strong>${formatBytes(blob.size)}</strong>
+                <span class="savings-tag">${savedPct > 0 ? "-" + savedPct + "%" : "Re-encoded"}</span>
+              </div>
+            </div>
+          </div>
+          <a href="${url}" download="${outName}" class="btn btn-success">Download Video</a>
+        </div>
+      `;
+    });
+  </script>
+
+  <footer>
+    <div class="container footer-wrap">
+      <div>© 2026 Compressaria</div>
+      <div class="footer-links">
+        <a href="../index.html">All Tools</a>
+        <a href="../privacy.html">Privacy Policy</a>
+        <a href="../sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

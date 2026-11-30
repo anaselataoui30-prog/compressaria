@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Text, JSON, HTML, CSS & JS Compressor / Minifier | Compressaria</title>
+  <meta name="description" content="Minify JSON, HTML, CSS, and JavaScript code or compress plain text with GZIP directly in your browser for free." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://compressaria.pages.dev/tools/text-code-minifier.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8373189498356027"
+     crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="../assets/style.css" />
+  
+</head>
+<body>
+  <header>
+    <div class="container nav-wrap">
+      <a href="../index.html" class="brand">
+        <span class="brand-logo">⚡</span>
+        <span>Compressaria</span>
+      </a>
+      <nav class="nav-links">
+        <a href="image-compressor.html" style="">Images</a>
+        <a href="compress-image-to-kb.html" style="">Exact KB</a>
+        <a href="pdf-compressor.html" style="">PDF</a>
+        <a href="video-compressor.html" style="">Video</a>
+        <a href="audio-compressor.html" style="">Audio</a>
+        <a href="text-code-minifier.html" style="color:var(--text);font-weight:700;">Text/Code</a>
+      </nav>
+      <div class="visitor-pill">
+        <span class="dot-live"></span>
+        <span>Tool Uses: <strong id="page-visits">...</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tool-header">
+      <div class="breadcrumb"><a href="../index.html">Home</a> / Text & Code / Text & Code Compressor</div>
+      <h1>Free Text, JSON, HTML, CSS & JS Compressor</h1>
+      <p style="color:var(--muted);margin-top:6px;">
+        Paste your code or text below to minify whitespace/comments or compress text into a compact GZIP Base64 string.
+      </p>
+    </div>
+
+    <div class="ad-slot" id="ad-text-top"></div>
+
+    <section class="workspace">
+      <div class="controls-grid" style="border-top:none;padding-top:0;margin-top:0;margin-bottom:16px;">
+        <div class="control-group">
+          <label for="mode-select">Compression Type</label>
+          <select id="mode-select">
+            <option value="json">JSON Minifier</option>
+            <option value="html">HTML Minifier</option>
+            <option value="css">CSS Minifier</option>
+            <option value="js">JavaScript Minifier</option>
+            <option value="text">Plain Text Cleaner (Strip extra spaces/lines)</option>
+            <option value="gzip">GZIP + Base64 String Compressor</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+        <div>
+          <label style="display:block;font-size:0.86rem;color:var(--muted);margin-bottom:6px;font-weight:600;">
+            Input Text / Code (<span id="in-size">0 B</span>)
+          </label>
+          <textarea id="input-box" class="code-box" placeholder="Paste your JSON, HTML, CSS, JavaScript, or text here..."></textarea>
+        </div>
+
+        <div>
+          <label style="display:block;font-size:0.86rem;color:var(--muted);margin-bottom:6px;font-weight:600;">
+            Compressed Output (<span id="out-size">0 B</span> <span id="saved-badge" class="savings-tag" style="display:none;">0%</span>)
+          </label>
+          <textarea id="output-box" class="code-box" readonly placeholder="Minified / compressed output appears here..."></textarea>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;display:flex;flex-wrap:wrap;gap:12px;">
+        <button class="btn btn-primary" id="compress-btn">Compress / Minify</button>
+        <button class="btn btn-success" id="copy-btn">Copy Output</button>
+        <button class="btn btn-secondary" id="download-btn">Download File</button>
+      </div>
+    </section>
+
+    <div class="ad-slot" id="ad-text-bottom"></div>
+
+    <section class="seo-content">
+      <h2>Why Minify Code & Compress Text?</h2>
+      <p>
+        Removing unnecessary spaces, line breaks, and comments reduces payload size so websites, APIs, and configuration files load faster. Everything runs locally in your browser—your source code is never sent to any server.
+      </p>
+    </section>
+  </main>
+
+  <script src="../assets/tools-registry.js"></script>
+  <script src="../assets/app.js"></script>
+  <script>
+    const modeSelect = document.getElementById("mode-select");
+    const inputBox = document.getElementById("input-box");
+    const outputBox = document.getElementById("output-box");
+    const inSizeEl = document.getElementById("in-size");
+    const outSizeEl = document.getElementById("out-size");
+    const savedBadge = document.getElementById("saved-badge");
+    const compressBtn = document.getElementById("compress-btn");
+    const copyBtn = document.getElementById("copy-btn");
+    const downloadBtn = document.getElementById("download-btn");
+
+    function byteLen(str) {
+      return new TextEncoder().encode(str).length;
+    }
+
+    function fmtBytes(b) {
+      if (b < 1024) return b + " B";
+      return (b / 1024).toFixed(2) + " KB";
+    }
+
+    inputBox.addEventListener("input", () => {
+      inSizeEl.textContent = fmtBytes(byteLen(inputBox.value));
+    });
+
+    async function gzipToBase64(text) {
+      const stream = new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"));
+      const buf = await new Response(stream).arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let bin = "";
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+
+    async function runCompress() {
+      const raw = inputBox.value;
+      if (!raw.trim()) return;
+      const mode = modeSelect.value;
+      let result = "";
+
+      try {
+        if (mode === "json") {
+          result = JSON.stringify(JSON.parse(raw));
+        } else if (mode === "html") {
+          result = raw
+            .replace(/<!--[\s\S]*?-->/g, "")
+            .replace(/\s+/g, " ")
+            .replace(/>\s+</g, "><")
+            .trim();
+        } else if (mode === "css") {
+          result = raw
+            .replace(/\/\*[\s\S]*?\*\//g, "")
+            .replace(/\s+/g, " ")
+            .replace(/\s*([{}:;,>+~])\s*/g, "$1")
+            .replace(/;}/g, "}")
+            .trim();
+        } else if (mode === "js") {
+          result = raw
+            .replace(/\/\*[\s\S]*?\*\//g, "")
+            .replace(/(^|[^:\\])\/\/[^\n]*/g, "$1")
+            .replace(/\s+/g, " ")
+            .replace(/\s*([=+-/*<>!&|?:;{}()[\],])\s*/g, "$1")
+            .trim();
+        } else if (mode === "text") {
+          result = raw
+            .replace(/[ \t]+/g, " ")
+            .replace(/\n{2,}/g, "\n")
+            .trim();
+        } else if (mode === "gzip") {
+          result = await gzipToBase64(raw);
+        }
+
+        outputBox.value = result;
+        const inB = byteLen(raw);
+        const outB = byteLen(result);
+        inSizeEl.textContent = fmtBytes(inB);
+        outSizeEl.textContent = fmtBytes(outB);
+
+        const pct = Math.round((1 - outB / inB) * 100);
+        savedBadge.style.display = "inline-block";
+        savedBadge.textContent = pct > 0 ? `-${pct}%` : "0%";
+      } catch (err) {
+        outputBox.value = "Error: Invalid syntax for selected format (" + err.message + ")";
+      }
+    }
+
+    compressBtn.addEventListener("click", runCompress);
+
+    copyBtn.addEventListener("click", async () => {
+      if (!outputBox.value) return;
+      await navigator.clipboard.writeText(outputBox.value);
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => copyBtn.textContent = "Copy Output", 1500);
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      if (!outputBox.value) return;
+      const extMap = { json: "min.json", html: "min.html", css: "min.css", js: "min.js", text: "txt", gzip: "gz.b64.txt" };
+      const ext = extMap[modeSelect.value] || "txt";
+      const blob = new Blob([outputBox.value], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `compressed.${ext}`;
+      a.click();
+    });
+  </script>
+
+  <footer>
+    <div class="container footer-wrap">
+      <div>© 2026 Compressaria</div>
+      <div class="footer-links">
+        <a href="../index.html">All Tools</a>
+        <a href="../privacy.html">Privacy Policy</a>
+        <a href="../sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

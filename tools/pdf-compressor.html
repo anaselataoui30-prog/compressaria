@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free PDF Compressor Online — Reduce PDF File Size Without Losing Quality | Compressaria</title>
+  <meta name="description" content="Compress PDF files online for free in your browser. Choose lossless structure cleanup or strong page compression for scanned PDFs." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://compressaria.pages.dev/tools/pdf-compressor.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8373189498356027"
+     crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="../assets/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+  <header>
+    <div class="container nav-wrap">
+      <a href="../index.html" class="brand">
+        <span class="brand-logo">⚡</span>
+        <span>Compressaria</span>
+      </a>
+      <nav class="nav-links">
+        <a href="image-compressor.html" style="">Images</a>
+        <a href="compress-image-to-kb.html" style="">Exact KB</a>
+        <a href="pdf-compressor.html" style="color:var(--text);font-weight:700;">PDF</a>
+        <a href="video-compressor.html" style="">Video</a>
+        <a href="audio-compressor.html" style="">Audio</a>
+        <a href="text-code-minifier.html" style="">Text/Code</a>
+      </nav>
+      <div class="visitor-pill">
+        <span class="dot-live"></span>
+        <span>Tool Uses: <strong id="page-visits">...</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tool-header">
+      <div class="breadcrumb"><a href="../index.html">Home</a> / Documents / PDF Compressor</div>
+      <h1>Free Online PDF Compressor</h1>
+      <p style="color:var(--muted);margin-top:6px;">
+        Shrink heavy PDF documents directly in your browser. Choose fast structural optimization or deep page compression for scanned PDFs.
+      </p>
+    </div>
+
+    <div class="ad-slot" id="ad-pdf-top"></div>
+
+    <section class="workspace">
+      <div class="dropzone" id="dropzone">
+        <div style="font-size:2.3rem;margin-bottom:8px;">📄</div>
+        <strong>Click to select a PDF file</strong> or drag & drop it here
+        <p style="color:var(--muted);font-size:0.88rem;margin-top:6px;">
+          100% client-side processing • Your private documents never leave your device
+        </p>
+        <input type="file" id="file-input" accept="application/pdf" hidden />
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="pdf-mode">Compression Mode</label>
+          <select id="pdf-mode">
+            <option value="balanced">Balanced (Recommended — 120 DPI, 65% JPEG)</option>
+            <option value="strong">Maximum Compression (96 DPI, 45% JPEG — Smallest)</option>
+            <option value="high">High Clarity (150 DPI, 80% JPEG)</option>
+            <option value="lossless">Lossless Structure Cleanup (Keeps selectable text)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="status-area" style="margin-top:16px;color:var(--muted);font-size:0.92rem;"></div>
+      <div class="progress-wrap" id="progress-wrap" style="display:none;">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+
+      <div class="results-list" id="results-list"></div>
+    </section>
+
+    <div class="ad-slot" id="ad-pdf-bottom"></div>
+
+    <section class="seo-content">
+      <h2>How to Reduce PDF File Size for Free</h2>
+      <p>
+        Scanned contracts, IDs, and university assignments often contain uncompressed high-resolution page images. Compressaria re-encodes PDF pages locally in your browser so you can email or upload them easily.
+      </p>
+      <ul>
+        <li><strong>Lossless Structure Cleanup:</strong> Strips unused PDF objects and metadata while preserving crisp vector text.</li>
+        <li><strong>Balanced / Maximum Compression:</strong> Re-renders heavy image-based pages into optimized JPEG streams inside a clean new PDF.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="../assets/tools-registry.js"></script>
+  <script src="../assets/app.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("file-input");
+    const pdfMode = document.getElementById("pdf-mode");
+    const statusArea = document.getElementById("status-area");
+    const progressWrap = document.getElementById("progress-wrap");
+    const progressBar = document.getElementById("progress-bar");
+    const resultsList = document.getElementById("results-list");
+    let currentPdf = null;
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) {
+        currentPdf = e.dataTransfer.files[0];
+        compressPdf(currentPdf);
+      }
+    });
+    fileInput.addEventListener("change", e => {
+      if (e.target.files[0]) {
+        currentPdf = e.target.files[0];
+        compressPdf(currentPdf);
+      }
+    });
+    pdfMode.addEventListener("change", () => { if (currentPdf) compressPdf(currentPdf); });
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    async function compressPdf(file) {
+      resultsList.innerHTML = "";
+      progressWrap.style.display = "block";
+      progressBar.style.width = "10%";
+      statusArea.textContent = "Reading PDF file...";
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const mode = pdfMode.value;
+        const { PDFDocument } = PDFLib;
+        let finalBytes;
+
+        if (mode === "lossless") {
+          statusArea.textContent = "Optimizing PDF internal object streams...";
+          progressBar.style.width = "60%";
+          const srcDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+          srcDoc.setTitle("");
+          srcDoc.setAuthor("");
+          srcDoc.setSubject("");
+          srcDoc.setProducer("Compressaria");
+          finalBytes = await srcDoc.save({ useObjectStreams: true });
+        } else {
+          const presets = {
+            balanced: { scale: 1.35, quality: 0.65 },
+            strong: { scale: 1.05, quality: 0.45 },
+            high: { scale: 1.75, quality: 0.80 }
+          };
+          const cfg = presets[mode] || presets.balanced;
+          const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+          const pdf = await loadingTask.promise;
+          const outDoc = await PDFDocument.create();
+
+          for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+            statusArea.textContent = `Compressing page ${pageNum} of ${pdf.numPages}...`;
+            progressBar.style.width = Math.round((pageNum / pdf.numPages) * 90) + "%";
+
+            const page = await pdf.getPage(pageNum);
+            const origViewport = page.getViewport({ scale: 1.0 });
+            const renderViewport = page.getViewport({ scale: cfg.scale });
+
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(renderViewport.width);
+            canvas.height = Math.round(renderViewport.height);
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            await page.render({ canvasContext: ctx, viewport: renderViewport }).promise;
+            const jpgDataUrl = canvas.toDataURL("image/jpeg", cfg.quality);
+            const jpgBytes = await fetch(jpgDataUrl).then(r => r.arrayBuffer());
+            const jpgImage = await outDoc.embedJpg(jpgBytes);
+
+            const outPage = outDoc.addPage([origViewport.width, origViewport.height]);
+            outPage.drawImage(jpgImage, {
+              x: 0,
+              y: 0,
+              width: origViewport.width,
+              height: origViewport.height
+            });
+          }
+
+          finalBytes = await outDoc.save({ useObjectStreams: true });
+        }
+
+        progressBar.style.width = "100%";
+        statusArea.textContent = "Compression complete!";
+
+        const blob = new Blob([finalBytes], { type: "application/pdf" });
+        const url = URL.createObjectURL(blob);
+        const outName = `${file.name.replace(/\.pdf$/i, "")}-compressed.pdf`;
+        const diffPct = Math.round((1 - blob.size / file.size) * 100);
+        const badgeText = diffPct > 0 ? `-${diffPct}%` : "Optimized";
+
+        resultsList.innerHTML = `
+          <div class="result-item">
+            <div class="result-meta">
+              <div class="tool-icon">📄</div>
+              <div>
+                <div style="font-weight:700;">${outName}</div>
+                <div style="font-size:0.86rem;color:var(--muted);">
+                  ${formatBytes(file.size)} → <strong>${formatBytes(blob.size)}</strong>
+                  <span class="savings-tag">${badgeText}</span>
+                </div>
+              </div>
+            </div>
+            <a href="${url}" download="${outName}" class="btn btn-success">Download PDF</a>
+          </div>
+        `;
+      } catch (err) {
+        statusArea.textContent = "Could not compress this PDF (it may be password-protected or corrupted).";
+      }
+    }
+  </script>
+
+  <footer>
+    <div class="container footer-wrap">
+      <div>© 2026 Compressaria</div>
+      <div class="footer-links">
+        <a href="../index.html">All Tools</a>
+        <a href="../privacy.html">Privacy Policy</a>
+        <a href="../sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

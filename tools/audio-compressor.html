@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Audio Compressor Online — Shrink MP3, WAV & Voice Files | Compressaria</title>
+  <meta name="description" content="Compress MP3, WAV, M4A, and OGG audio files online for free. Reduce audio bitrate (64kbps, 96kbps, 128kbps) directly in your browser." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://compressaria.pages.dev/tools/audio-compressor.html" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8373189498356027"
+     crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="../assets/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+</head>
+<body>
+  <header>
+    <div class="container nav-wrap">
+      <a href="../index.html" class="brand">
+        <span class="brand-logo">⚡</span>
+        <span>Compressaria</span>
+      </a>
+      <nav class="nav-links">
+        <a href="image-compressor.html" style="">Images</a>
+        <a href="compress-image-to-kb.html" style="">Exact KB</a>
+        <a href="pdf-compressor.html" style="">PDF</a>
+        <a href="video-compressor.html" style="">Video</a>
+        <a href="audio-compressor.html" style="color:var(--text);font-weight:700;">Audio</a>
+        <a href="text-code-minifier.html" style="">Text/Code</a>
+      </nav>
+      <div class="visitor-pill">
+        <span class="dot-live"></span>
+        <span>Tool Uses: <strong id="page-visits">...</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tool-header">
+      <div class="breadcrumb"><a href="../index.html">Home</a> / Audio / Audio Compressor</div>
+      <h1>Free Online Audio Compressor (MP3, WAV, OGG)</h1>
+      <p style="color:var(--muted);margin-top:6px;">
+        Convert heavy WAV recordings or high-bitrate tracks into compact MP3 files directly in your browser.
+      </p>
+    </div>
+
+    <div class="ad-slot" id="ad-audio-top"></div>
+
+    <section class="workspace">
+      <div class="dropzone" id="dropzone">
+        <div style="font-size:2.3rem;margin-bottom:8px;">🎵</div>
+        <strong>Click to select an audio file</strong> or drag & drop WAV, MP3, OGG, M4A here
+        <p style="color:var(--muted);font-size:0.88rem;margin-top:6px;">
+          100% browser-based MP3 encoding • Zero server uploads
+        </p>
+        <input type="file" id="file-input" accept="audio/*" hidden />
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="audio-bitrate">Target MP3 Bitrate</label>
+          <select id="audio-bitrate">
+            <option value="64">64 kbps (Voice Notes & Podcasts — Smallest)</option>
+            <option value="96" selected>96 kbps (Balanced — Great Size/Quality)</option>
+            <option value="128">128 kbps (Standard Music Quality)</option>
+            <option value="192">192 kbps (High Quality)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="audio-channels">Channels</label>
+          <select id="audio-channels">
+            <option value="auto" selected>Keep Original (Mono/Stereo)</option>
+            <option value="1">Force Mono (50% smaller for voice)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="status-area" style="margin-top:16px;color:var(--muted);font-size:0.92rem;"></div>
+      <div class="progress-wrap" id="progress-wrap" style="display:none;">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+
+      <div class="results-list" id="results-list"></div>
+    </section>
+
+    <div class="ad-slot" id="ad-audio-bottom"></div>
+
+    <section class="seo-content">
+      <h2>Best Audio Bitrate Settings</h2>
+      <ul>
+        <li><strong>Voice Recordings & Lectures:</strong> Use <strong>64 kbps + Force Mono</strong> to shrink WAV files by over 90%.</li>
+        <li><strong>Music & Mixes:</strong> Use <strong>96 kbps or 128 kbps</strong> for clean sound at a fraction of the original file size.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="../assets/tools-registry.js"></script>
+  <script src="../assets/app.js"></script>
+  <script>
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("file-input");
+    const bitrateSelect = document.getElementById("audio-bitrate");
+    const channelsSelect = document.getElementById("audio-channels");
+    const statusArea = document.getElementById("status-area");
+    const progressWrap = document.getElementById("progress-wrap");
+    const progressBar = document.getElementById("progress-bar");
+    const resultsList = document.getElementById("results-list");
+    let currentAudioFile = null;
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files[0]) {
+        currentAudioFile = e.dataTransfer.files[0];
+        compressAudio(currentAudioFile);
+      }
+    });
+    fileInput.addEventListener("change", e => {
+      if (e.target.files[0]) {
+        currentAudioFile = e.target.files[0];
+        compressAudio(currentAudioFile);
+      }
+    });
+    bitrateSelect.addEventListener("change", () => { if (currentAudioFile) compressAudio(currentAudioFile); });
+    channelsSelect.addEventListener("change", () => { if (currentAudioFile) compressAudio(currentAudioFile); });
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function floatTo16BitPCM(float32Array) {
+      const out = new Int16Array(float32Array.length);
+      for (let i = 0; i < float32Array.length; i++) {
+        const s = Math.max(-1, Math.min(1, float32Array[i]));
+        out[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+      }
+      return out;
+    }
+
+    async function compressAudio(file) {
+      resultsList.innerHTML = "";
+      progressWrap.style.display = "block";
+      progressBar.style.width = "15%";
+      statusArea.textContent = "Decoding audio waveform...";
+
+      try {
+        const arrayBuf = await file.arrayBuffer();
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const audioBuffer = await audioCtx.decodeAudioData(arrayBuf);
+        await audioCtx.close();
+
+        const forceMono = channelsSelect.value === "1";
+        const numChannels = forceMono ? 1 : Math.min(2, audioBuffer.numberOfChannels);
+        const sampleRate = audioBuffer.sampleRate;
+        const kbps = Number(bitrateSelect.value);
+
+        const mp3encoder = new lamejs.Mp3Encoder(numChannels, sampleRate, kbps);
+        const leftPCM = floatTo16BitPCM(audioBuffer.getChannelData(0));
+        const rightPCM = numChannels === 2
+          ? floatTo16BitPCM(audioBuffer.getChannelData(1))
+          : null;
+
+        const blockSize = 1152;
+        const mp3Data = [];
+
+        for (let i = 0; i < leftPCM.length; i += blockSize) {
+          const leftChunk = leftPCM.subarray(i, i + blockSize);
+          let mp3buf;
+          if (numChannels === 2) {
+            const rightChunk = rightPCM.subarray(i, i + blockSize);
+            mp3buf = mp3encoder.encodeBuffer(leftChunk, rightChunk);
+          } else {
+            mp3buf = mp3encoder.encodeBuffer(leftChunk);
+          }
+          if (mp3buf.length > 0) mp3Data.push(mp3buf);
+
+          if (i % (blockSize * 40) === 0) {
+            const pct = Math.min(95, Math.round((i / leftPCM.length) * 100));
+            progressBar.style.width = pct + "%";
+            statusArea.textContent = `Encoding MP3 (${kbps} kbps)... ${pct}%`;
+            await new Promise(r => setTimeout(r, 0));
+          }
+        }
+
+        const endBuf = mp3encoder.flush();
+        if (endBuf.length > 0) mp3Data.push(endBuf);
+
+        progressBar.style.width = "100%";
+        statusArea.textContent = "Audio compression complete!";
+
+        const blob = new Blob(mp3Data, { type: "audio/mp3" });
+        const url = URL.createObjectURL(blob);
+        const outName = `${file.name.replace(/\.[^.]+$/, "")}-${kbps}kbps.mp3`;
+        const savedPct = Math.round((1 - blob.size / file.size) * 100);
+
+        resultsList.innerHTML = `
+          <div class="result-item">
+            <div class="result-meta">
+              <div class="tool-icon">🎵</div>
+              <div>
+                <div style="font-weight:700;">${outName}</div>
+                <div style="font-size:0.86rem;color:var(--muted);">
+                  ${formatBytes(file.size)} → <strong>${formatBytes(blob.size)}</strong>
+                  <span class="savings-tag">${savedPct > 0 ? "-" + savedPct + "%" : kbps + " kbps"}</span>
+                </div>
+                <audio controls src="${url}" style="margin-top:8px;height:32px;max-width:260px;"></audio>
+              </div>
+            </div>
+            <a href="${url}" download="${outName}" class="btn btn-success">Download MP3</a>
+          </div>
+        `;
+      } catch (err) {
+        statusArea.textContent = "Could not decode this audio file. Try MP3, WAV, OGG, or M4A.";
+      }
+    }
+  </script>
+
+  <footer>
+    <div class="container footer-wrap">
+      <div>© 2026 Compressaria</div>
+      <div class="footer-links">
+        <a href="../index.html">All Tools</a>
+        <a href="../privacy.html">Privacy Policy</a>
+        <a href="../sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
