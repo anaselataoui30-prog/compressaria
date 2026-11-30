@@ -40,7 +40,6 @@ a {
   padding: 0 20px;
 }
 
-/* Header */
 header {
   border-bottom: 1px solid var(--border);
   background: rgba(11, 16, 32, 0.92);
@@ -80,8 +79,8 @@ header {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 18px;
-  font-size: 0.92rem;
+  gap: 16px;
+  font-size: 0.9rem;
   color: var(--muted);
 }
 
@@ -99,6 +98,7 @@ header {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
 }
 
 .dot-live {
@@ -109,9 +109,8 @@ header {
   box-shadow: 0 0 8px var(--accent);
 }
 
-/* Hero */
 .hero {
-  padding: 54px 0 36px;
+  padding: 50px 0 32px;
   text-align: center;
 }
 
@@ -137,12 +136,11 @@ header {
 
 .hero p {
   max-width: 660px;
-  margin: 0 auto 24px;
+  margin: 0 auto 20px;
   color: var(--muted);
-  font-size: 1.06rem;
+  font-size: 1.05rem;
 }
 
-/* Search & Filter Bar */
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
@@ -193,12 +191,11 @@ header {
   color: #fff;
 }
 
-/* Tool Grid */
 .tools-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 18px;
-  margin-bottom: 48px;
+  margin-bottom: 44px;
 }
 
 .tool-card {
@@ -215,15 +212,6 @@ header {
 .tool-card:hover {
   transform: translateY(-3px);
   border-color: var(--primary);
-}
-
-.tool-card.is-soon {
-  opacity: 0.72;
-}
-
-.tool-card.is-soon:hover {
-  transform: none;
-  border-color: var(--border);
 }
 
 .card-top {
@@ -253,12 +241,6 @@ header {
   border: 1px solid rgba(16, 185, 129, 0.3);
 }
 
-.badge.soon {
-  background: rgba(148, 163, 184, 0.14);
-  color: var(--muted);
-  border-color: rgba(148, 163, 184, 0.25);
-}
-
 .tool-card h3 {
   font-size: 1.12rem;
   margin-bottom: 8px;
@@ -279,9 +261,8 @@ header {
   font-weight: 600;
 }
 
-/* Tool Workspace */
 .tool-header {
-  padding: 34px 0 22px;
+  padding: 32px 0 20px;
 }
 
 .breadcrumb {
@@ -305,7 +286,7 @@ header {
 .dropzone {
   border: 2px dashed #3b4c85;
   border-radius: 12px;
-  padding: 40px 20px;
+  padding: 38px 20px;
   text-align: center;
   cursor: pointer;
   background: rgba(25, 34, 68, 0.45);
@@ -337,14 +318,22 @@ header {
 
 .control-group input[type="range"],
 .control-group input[type="number"],
-.control-group select {
+.control-group select,
+textarea.code-box {
   width: 100%;
   background: var(--surface-2);
   border: 1px solid var(--border);
   color: var(--text);
-  padding: 9px 12px;
+  padding: 10px 12px;
   border-radius: 8px;
   font-size: 0.94rem;
+}
+
+textarea.code-box {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  min-height: 190px;
+  resize: vertical;
+  line-height: 1.5;
 }
 
 .btn {
@@ -361,18 +350,29 @@ header {
   transition: 0.15s ease;
 }
 
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .btn-primary {
   background: var(--primary);
   color: #fff;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background: var(--primary-hover);
 }
 
 .btn-success {
   background: var(--accent);
   color: #042f2e;
+}
+
+.btn-secondary {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
 }
 
 .results-list {
@@ -417,14 +417,29 @@ header {
   color: #6ee7b7;
 }
 
-/* Future Ad Slot Placeholder (Hidden cleanly until you paste ad code) */
+.progress-wrap {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  height: 12px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  transition: width 0.2s ease;
+}
+
 .ad-slot {
-  margin: 26px 0;
+  margin: 22px 0;
   min-height: 0;
   text-align: center;
 }
 
-/* SEO Content Section */
 .seo-content {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -454,7 +469,6 @@ header {
   margin-top: 8px;
 }
 
-/* Footer */
 footer {
   margin-top: auto;
   border-top: 1px solid var(--border);
@@ -473,10 +487,11 @@ footer {
 
 .footer-links {
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .nav-links {
     display: none;
   }

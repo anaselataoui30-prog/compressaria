@@ -1,6 +1,6 @@
 /**
- * Shared Site Logic:
- * 1. Live Visitor & Pageview Counter (uses CounterAPI + local fallback so it never breaks)
+ * Compressaria Shared Logic:
+ * 1. Live Visitor & Tool Counter
  * 2. Automatic Homepage Tool Grid Renderer (reads from TOOLS_REGISTRY)
  */
 (function () {
@@ -11,14 +11,13 @@
 
     const ns = (typeof SITE_CONFIG !== "undefined" && SITE_CONFIG.counterNamespace)
       ? SITE_CONFIG.counterNamespace
-      : "litepress-tools-demo";
+      : "compressaria-live-v1";
 
     const pageKey = (location.pathname.split("/").pop() || "index")
       .replace(/[^a-zA-Z0-9_-]/g, "_")
       .toLowerCase();
 
     try {
-      // Increment global site visits once per session
       const sessionFlag = "counted_site_" + ns;
       const siteEndpoint = sessionStorage.getItem(sessionFlag)
         ? `https://api.counterapi.dev/v1/${ns}/total-visits`
@@ -33,7 +32,6 @@
         }
       }
 
-      // Increment current tool/page views
       if (pageEl) {
         const pRes = await fetch(`https://api.counterapi.dev/v1/${ns}/page_${pageKey}/up`);
         if (pRes.ok) {
@@ -44,7 +42,6 @@
         }
       }
     } catch (err) {
-      // Graceful fallback if offline or ad-blocker blocks external API
       const localCount = Number(localStorage.getItem("local_visits") || 0) + 1;
       localStorage.setItem("local_visits", String(localCount));
       if (totalEl) totalEl.textContent = localCount.toLocaleString();
@@ -93,27 +90,22 @@
         return;
       }
 
-      grid.innerHTML = filtered.map(tool => {
-        const isLive = tool.status === "live";
-        const tag = isLive ? "a" : "div";
-        const hrefAttr = isLive ? `href="${tool.url}"` : "";
-        return `
-          <${tag} ${hrefAttr} class="tool-card ${isLive ? "" : "is-soon"}">
-            <div>
-              <div class="card-top">
-                <div class="tool-icon">${tool.icon}</div>
-                <span class="badge ${isLive ? "" : "soon"}">${tool.badge || (isLive ? "Free Tool" : "Soon")}</span>
-              </div>
-              <h3>${tool.title}</h3>
-              <p>${tool.description}</p>
+      grid.innerHTML = filtered.map(tool => `
+        <a href="${tool.url}" class="tool-card">
+          <div>
+            <div class="card-top">
+              <div class="tool-icon">${tool.icon}</div>
+              <span class="badge">${tool.badge || "Free Tool"}</span>
             </div>
-            <div class="card-footer">
-              <span>${tool.category}</span>
-              <span>${isLive ? "Open Tool →" : "In Development"}</span>
-            </div>
-          </${tag}>
-        `;
-      }).join("");
+            <h3>${tool.title}</h3>
+            <p>${tool.description}</p>
+          </div>
+          <div class="card-footer">
+            <span>${tool.category}</span>
+            <span>Open Tool →</span>
+          </div>
+        </a>
+      `).join("");
     }
 
     if (searchInput) {
